@@ -67,5 +67,14 @@ where `konst r k` produces a vector of `k` elements `r` and `sumElements` is exa
 
 The gradient of `konst` is something close to `sumElements` and vice versa and the gradient of `(<.>)` may be a sum of scaled gradients of its arguments, but I'm not clear by what we are scaling (e.g., by sum of elements of the argument vectors)?
 
+Oh, actually the derivation at the top of this page clearly shows the gradients of the vectors are scaled by the very argument vectors, as in my abandoned implementation on branch `hTensor`:
 
-
+```Haskell
+(<.>!) :: Coord r
+       => DualDelta (Array r) -> DualDelta (Array r) -> DualDelta (Array r)
+(<.>!) (D u u') (D v v') =
+  let uV = asVector u
+      vV = asVector v
+  in D (Util.scalar $ uV <.> vV) (Add (Scale v u')  -- probably too naive
+                                      (Scale u v'))
+```
