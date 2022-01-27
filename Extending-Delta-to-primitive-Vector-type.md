@@ -63,7 +63,7 @@ Soft-max activation function that takes vector x to
 
     konst (1 / sumElements (exp x)) k * (exp x)
 
-where `konst r k` produces a vector of `k` elements `r` and `sumElements` is exactly what you'd expect.
+where `konst r k` produces a vector of `k` elements `r` and `sumElements` is exactly what you'd expect (the names are from the `hmatrix` library).
 
 The gradient of `konst` is something close to `sumElements` and vice versa and the gradient of `(<.>)` may be a sum of scaled gradients of its arguments, but I'm not clear by what we are scaling (e.g., by sum of elements of the argument vectors)?
 
@@ -79,10 +79,12 @@ The gradient of `konst` is something close to `sumElements` and vice versa and t
                                       (Scale u v'))
 ```
 
-**Mikolaj says**: BTW, on this branch I'm tracking in this file the extension of `Delta`:
+**Mikolaj says**: On this branch I'm tracking in this file the extension of `Delta`:
 
 https://github.com/Mikolaj/horde-ad/blob/delta-vector/src/HordeAd/Delta.hs
 
 and at the bottom of this file (starting with "Copied from branch hTensor") I try to use and typecheck what's being added:
 
 https://github.com/Mikolaj/horde-ad/blob/delta-vector/src/HordeAd/DualDelta.hs
+
+**Mikolaj says**: Since `sumElements` can be expressed as a dot product with a vector containing only ones and `konst` can be expressed by scaling such a vector with a scalar and since we can provide such a vector (probably one for each length? that makes it problematic) even just as a dummy variable, we only need one more operation to cover our vector needs: scaling a vector by a scalar. That's the simplest example of an operation between entities with different rank. However, in this case we can avoid any such operation by providing `konst` primitive instead.  Is there any trick to avoid providing both the operation and `konst`?
