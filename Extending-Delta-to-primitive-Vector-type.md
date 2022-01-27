@@ -51,3 +51,21 @@ evalV :: Vector R -> Vector Delta -> ...
 
 Mikolaj says: We don't have any discussion feature as part of the wiki, so perhaps let's discuss here, mentioning who says what? If that's not a good fit, let's consider other methods at https://github.com/Mikolaj/mostly-harmless/discussions/15
 
+Mikolaj says: as a user of `Delta` that implements a simple MNIST neural network, I need to be able to express (the gradients of) the following machinery (I mention only the operations on vectors, there are a couple more on matrices or matrices and vectors).
+
+Cross-entropy function that takes vectors `res` and `targ` to
+
+    -(log res <.> targ)
+
+where `(<.>)` is dot product.
+
+Soft-max activation function that takes vector x to
+
+    konst (1 / sumElements (exp x)) k * (exp x)
+
+where `konst r k` produces a vector of `k` elements `r` and `sumElements` is exactly what you'd expect.
+
+The gradient of `konst` is something close to `sumElements` and vice versa and the gradient of `(<.>)` may be a sum of scaled gradients of its arguments, but I'm not clear by what we are scaling (e.g., by sum of elements of the argument vectors)?
+
+
+
