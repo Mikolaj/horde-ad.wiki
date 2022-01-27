@@ -36,3 +36,18 @@ eval x (Dot vec u) = evalV (x * vec) u
 
 evalV :: Vector R -> Vector Delta -> ...
 ```
+
+
+
+
+
+
+
+
+
+----------------------------------
+
+# Discussion area
+
+Mikolaj: We don't have any discussion feather as part of the wiki, so perhaps let's discuss here, mentioning who says what?
+
