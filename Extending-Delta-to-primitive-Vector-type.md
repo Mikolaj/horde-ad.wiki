@@ -49,5 +49,5 @@ evalV :: Vector R -> Vector Delta -> ...
 
 # Discussion area
 
-Mikolaj says: We don't have any discussion feature as part of the wiki, so perhaps let's discuss here, mentioning who says what? If that's not a good idea, let's discuss other methods at https://github.com/Mikolaj/mostly-harmless/discussions/15
+Mikolaj says: We don't have any discussion feature as part of the wiki, so perhaps let's discuss here, mentioning who says what? If that's not a good fit, let's consider other methods at https://github.com/Mikolaj/mostly-harmless/discussions/15
 
