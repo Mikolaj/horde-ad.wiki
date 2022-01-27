@@ -49,9 +49,9 @@ evalV :: Vector R -> Vector Delta -> ...
 
 # Discussion area
 
-Mikolaj says: We don't have any discussion feature as part of the wiki, so perhaps let's discuss here, mentioning who says what? If that's not a good fit, let's consider other methods at https://github.com/Mikolaj/mostly-harmless/discussions/15
+**Mikolaj says**: We don't have any discussion feature as part of the wiki, so perhaps let's discuss here, mentioning who says what? If that's not a good fit, let's consider other methods at https://github.com/Mikolaj/mostly-harmless/discussions/15
 
-Mikolaj says: as a user of `Delta` that implements a simple MNIST neural network, I need to be able to express (the gradients of) the following machinery (I mention only the operations on vectors, there are a couple more on matrices or matrices and vectors).
+**Mikolaj says**: as a user of `Delta` that implements a simple MNIST neural network, I need to be able to express (the gradients of) the following machinery (I mention only the operations on vectors, there are a couple more on matrices or matrices and vectors).
 
 Cross-entropy function that takes vectors `res` and `targ` to
 
@@ -67,7 +67,7 @@ where `konst r k` produces a vector of `k` elements `r` and `sumElements` is exa
 
 The gradient of `konst` is something close to `sumElements` and vice versa and the gradient of `(<.>)` may be a sum of scaled gradients of its arguments, but I'm not clear by what we are scaling (e.g., by sum of elements of the argument vectors)?
 
-Oh, actually the derivation at the top of this page clearly shows the gradients of the vectors are scaled by the very argument vectors, as in my abandoned implementation on branch `hTensor`:
+**Mikolaj says**: Oh, actually the derivation at the top of this page clearly shows the gradients of the vectors are scaled by the very argument vectors, as in my abandoned implementation on branch `hTensor`:
 
 ```Haskell
 (<.>!) :: Coord r
@@ -78,3 +78,11 @@ Oh, actually the derivation at the top of this page clearly shows the gradients 
   in D (Util.scalar $ uV <.> vV) (Add (Scale v u')  -- probably too naive
                                       (Scale u v'))
 ```
+
+**Mikolaj says**: BTW, on this branch I'm tracking in this file the extension of `Delta`:
+
+https://github.com/Mikolaj/horde-ad/blob/delta-vector/src/HordeAd/Delta.hs
+
+and at the bottom of this file (starting with "Copied from branch hTensor") I try to use and typecheck what's being added:
+
+https://github.com/Mikolaj/horde-ad/blob/delta-vector/src/HordeAd/DualDelta.hs
