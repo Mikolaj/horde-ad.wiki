@@ -113,3 +113,29 @@ I've got the following to typecheck
 ```
 
 But I haven't changed the sketch at the top, because perhaps we want to finish defining the easier (?) "vector of deltas" first.
+
+**Mikolaj says**: And with "delta of vectors", defining `evalV` is suspiciously easy (and the whole library typechecks fine). What remains is to decide where to put, in the array resulting from the evaluation of delta, the parameters of vector type (and of vector of vectors type, etc.):
+
+https://github.com/Mikolaj/horde-ad/blob/77fb8dc5dc121bc8390bd59d0f3a3de55943f42e/src/HordeAd/Delta.hs#L70-L86
+
+Seriously, the code doesn't inline? Github must be abandoning wiki interface in favour of discussions interface. Here's the code:
+
+```Haskell
+  let eval :: r -> Delta r -> ST s ()
+      eval !r = \case
+        Zero -> return ()
+        Scale k d -> eval (k * r) d
+        Add d1 d2 -> eval r d1 >> eval r d2
+        Var (DeltaId i) -> VM.modify store (+ r) i
+        Dot vr vd -> evalV (V.map (* r) vr) vd
+      evalV :: Num a
+            => Data.Vector.Vector a
+            -> Delta (Data.Vector.Vector a)
+            -> ST s ()
+      evalV !vr = \case
+        Zero -> return ()
+        Scale k d -> evalV (V.zipWith (*) k vr) d
+        Add d1 d2 -> evalV vr d1 >> evalV vr d2
+        Var (DeltaId i) -> undefined   -- fails: VM.modify store (+ vr) i
+        Dot vr2 vd2 -> evalV (V.map (V.zipWith (*) vr) vr2) vd2
+```
