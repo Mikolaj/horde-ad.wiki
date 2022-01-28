@@ -25,6 +25,9 @@ Dot :: Vector Float -> Vector Delta -> Delta     -- Like Scale
 Dot (x1..xn) (d1..dn) = (x1 `Scale` d1) `Add` ... `Add` (xn `Scale` dn)
 ```
 
+However, this is a forward derivative and we need a gradient (the result type should be a vector, because the domain of dot product is not scalar, see discussion below). For the gradient, we need something else than `Dot`, some other kind of scaling that produces a vector (in the `Delta` component of the dual number) from a scalar (in the `Delta` realm) and a vector (in the constants/scalars realm). But `Dot` will be useful as well later on, at least to compute the sum of elements of a vector in the `Delta` realm, for the derivative of `konst`, if I'm not mistaken.
+
+
 Soon (using 8.3)
 
 ```
@@ -143,3 +146,16 @@ Seriously, the code doesn't inline? Github must be abandoning wiki interface in 
 **Mikolaj says**: I think the vectors of vectors of vectors is not a good idea. It's neither convenient (matrices are), nor fast (such general vectors can't be unboxed) nor really general (what about sums, tuples, lists, `Traversable`, other kinds of vectors, sparse matrices, etc.). So I've settled on only scalars and unboxed vectors of scalars, which simplified things a lot. The bad outcome is that `Dot` on the level of vectors has to error out (but it can't be expressed by the user without abusing `Unbox` instances, so this is safe enough). I will work out implementation details, typecheck, test, benchmark and see if we missed anything.
 
 If needed, instead of paramtererized `Delta`, we can have two copies of monomorphic `Delta`, one for scalars, one for vectors, which would permit omission of the nonsensical `Dot`. But that would also require two copies of the dual numbers type and of the `Num` and other operations on it, etc. Not worth it, I guess.
+
+**Mikolaj says**: I now think what I've written above
+
+```Haskell
+(<.>!) :: DualDelta (Data.Vector.Vector r)
+       -> DualDelta (Data.Vector.Vector r)
+       -> DualDelta r
+(<.>!) (D u u') (D v v') = D (u <.> v) (Add (Dot v u') (Dot u v'))
+```
+
+is wrong, because types don't match. This would be fine for a derivative, but we need gradients and the result type of the gradient should be a vector, not a scalar, because the domain of the function is not scalar. And `Dot` produces scalars, so it can't work.
+
+The `u'` component of the dual number should be a scalar infinitesimal, because that's what we get from the result of the function we differentiate and we calculate by how much we should wiggle the vectors to perturb the scalar result as much as what we got in `u'`. And the answer is some kind of multiplication of our input vector `u` by the scalar `u'`, resulting in a vector. I don't think we have enough tools in `Delta` to do that multiplication yet. Let me point that out in the main text.
