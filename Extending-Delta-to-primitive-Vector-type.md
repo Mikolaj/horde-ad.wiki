@@ -25,9 +25,6 @@ Dot :: Vector Float -> Vector Delta -> Delta     -- Like Scale
 Dot (x1..xn) (d1..dn) = (x1 `Scale` d1) `Add` ... `Add` (xn `Scale` dn)
 ```
 
-However, this is a forward derivative and we need a gradient (the result type should be a vector, because the domain of dot product is not scalar, see discussion below). For the gradient, we need something else than `Dot`, some other kind of scaling that produces a vector (in the `Delta` component of the dual number) from a scalar (in the `Delta` realm) and a vector (in the constants/scalars realm). But `Dot` will be useful as well later on, at least to compute the sum of elements of a vector in the `Delta` realm, for the derivative of `konst`, if I'm not mistaken.
-
-
 Soon (using 8.3)
 
 ```
@@ -159,3 +156,8 @@ If needed, instead of paramtererized `Delta`, we can have two copies of monomorp
 is wrong, because types don't match. This would be fine for a derivative, but we need gradients and the result type of the gradient should be a vector, not a scalar, because the domain of the function is not scalar. And `Dot` produces scalars, so it can't work.
 
 The `u'` component of the dual number should be a scalar infinitesimal, because that's what we get from the result of the function we differentiate and we calculate by how much we should wiggle the vectors to perturb the scalar result as much as what we got in `u'`. And the answer is some kind of multiplication of our input vector `u` by the scalar `u'`, resulting in a vector. I don't think we have enough tools in `Delta` to do that multiplication yet. Let me point that out in the main text.
+
+**Mikolaj says**: No, I think I panicked. We define forward derivatives, but then compute through them backwards. So it's fine that types of individual derivatives defined for operators, such as dot product, are not right for a gradient. Here's the text I removed from the derivation section, which I now hope is wrong:
+
+> However, this is a forward derivative and we need a gradient (the result type should be a vector, because the domain of dot product is not scalar, see discussion below). For the gradient, we need something else than `Dot`, some other kind of scaling that produces a vector (in the `Delta` component of the dual number) from a scalar (in the `Delta` realm) and a vector (in the constants/scalars realm). But `Dot` will be useful as well later on, at least to compute the sum of elements of a vector in the `Delta` realm, for the derivative of `konst`, if I'm not mistaken.
+
