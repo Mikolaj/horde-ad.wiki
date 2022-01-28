@@ -90,3 +90,26 @@ https://github.com/Mikolaj/horde-ad/blob/delta-vector/src/HordeAd/DualDelta.hs
 **Mikolaj says**: Since `sumElements` can be expressed as a dot product with a vector containing only ones and `konst` can be expressed by scaling such a vector with a scalar and since we can provide such a vector (probably one for each length? that makes it problematic) even just as a dummy variable, we only need one more operation to cover our vector needs: scaling a vector by a scalar. That's the simplest example of an operation between entities with different rank. However, in this case we can avoid any such operation by providing `konst` primitive instead.  Is there any trick to avoid providing both the operation and `konst`?
 
 **Mikolaj says**: Actually, `Dot` as defined above wouldn't typecheck with my code from branch `hTensor`, because it operates on a "vector of deltas", while what we require for performance is "delta of vectors", that is, delta expression that represents the gradient of an operation on vector(s). Citing section 8.3: "another alternative might be to treat Vector R (and perhaps multi-dimensional versions) as new, primitive, differentiable data types alongside R".
+
+**Mikolaj says**: After switching from
+
+```Haskell
+  | Dot (Data.Vector.Vector r) (Data.Vector.Vector (Delta r))
+```
+
+to
+
+```Haskell
+  | Dot (Data.Vector.Vector r) (Delta (Data.Vector.Vector r))
+```
+
+I've got the following to typecheck
+
+```Haskell
+(<.>!) :: DualDelta (Data.Vector.Vector r)
+       -> DualDelta (Data.Vector.Vector r)
+       -> DualDelta r
+(<.>!) (D u u') (D v v') = D (u <.> v) (Add (Dot v u') (Dot u v'))
+```
+
+But I haven't changed the sketch at the top, because perhaps we want to finish defining the easier (?) "vector of deltas" first.
