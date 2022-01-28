@@ -139,3 +139,7 @@ Seriously, the code doesn't inline? Github must be abandoning wiki interface in 
         Var (DeltaId i) -> undefined   -- fails: VM.modify store (+ vr) i
         Dot vr2 vd2 -> evalV (V.map (V.zipWith (*) vr) vr2) vd2
 ```
+
+**Mikolaj says**: I think the vectors of vectors of vectors is not a good idea. It's neither convenient (matrices are), nor fast (such general vectors can't be unboxed) nor really general (what about sums, tuples, lists, `Traversable`, other kinds of vectors, sparse matrices, etc.). So I've settled on only scalars and unboxed vectors of scalars, which simplified things a lot. The bad outcome is that `Dot` on the level of vectors has to error out (but it can't be expressed by the user without abusing `Unbox` instances, so this is safe enough). I will work out implementation details, typecheck, test, benchmark and see if we missed anything.
+
+If needed, instead of paramtererized `Delta`, we can have two copies of monomorphic `Delta`, one for scalars, one for vectors, which would permit omission of the nonsensical `Dot`. But that would also require two copies of the dual numbers type and of the `Num` and other operations on it, etc. Not worth it, I guess.
