@@ -37,7 +37,13 @@ eval x (Dot vec u) = evalV (x * vec) u
 evalV :: Vector R -> Vector Delta -> ...
 ```
 
+I needed to add one more constructor to `Delta`:
 
+```Haskell
+  Konst :: Delta r -> Int -> Delta (Data.Vector.Storable.Vector r)
+```
+
+See the discussion and code. If tests prove it works (and if it's really needed), I will try here to derive the related stuff in a semi-formal way.
 
 
 
@@ -161,3 +167,18 @@ The `u'` component of the dual number should be a scalar infinitesimal, because 
 
 > However, this is a forward derivative and we need a gradient (the result type should be a vector, because the domain of dot product is not scalar, see discussion below). For the gradient, we need something else than `Dot`, some other kind of scaling that produces a vector (in the `Delta` component of the dual number) from a scalar (in the `Delta` realm) and a vector (in the constants/scalars realm). But `Dot` will be useful as well later on, at least to compute the sum of elements of a vector in the `Delta` realm, for the derivative of `konst`, if I'm not mistaken.
 
+**Mikolaj says**: I've implemented two more vector operations needed for MNIST (now probably only matrix-vector multiplication remains, the one that implements application of a linear transformation represented by the matrix to the vector):
+
+```Haskell
+konst' :: Numeric r
+       => DualDelta r -> Int -> DualDelta (Data.Vector.Storable.Vector r)
+konst' (D u u') n = D (konst u n) (Konst u' n)
+
+sumElements' :: Numeric r
+             => DualDelta (Data.Vector.Storable.Vector r) -> DualDelta r
+sumElements' (D u u') = D (sumElements u) (Dot (konst 1 (V.length u)) u')
+```
+
+These are quite likely wrong, because I didn't derive them in any principled way and also because I operate under the premise that the user defines forward derivatives (not gradients) in the second field of dual numbers, which may be contrived. To define the derivatives, I needed one more `Delta` constructor called `Konst`, which I'm appending to the top of the document together with its signature, for future work.
+
+Now our functions take a pair --- an unboxed vector of scalar parameters and a normal vector of vector parameters. Similarly, the returned gradient is of this form. I haven't tested the code and I will probably need the matrix operation (and the engine extended to a third tuple component, a vector of matrices) to test it properly. Performance is down 10%, 5% of which may be recoverable (but I count on 30 times speedup once we are done extending `Delta`).
