@@ -37,13 +37,14 @@ eval x (Dot vec u) = evalV (x * vec) u
 evalV :: Vector R -> Vector Delta -> ...
 ```
 
-I needed to add one more constructor to `Delta`:
+I needed to add two more constructor to `Delta`:
 
 ```Haskell
   Konst :: Delta r -> Int -> Delta (Data.Vector.Storable.Vector r)
+  Seq :: Data.Vector.Vector (Delta r) -> Delta (Data.Vector.Storable.Vector r)
 ```
 
-See the discussion and code. If tests prove it works (and if it's really needed), I will try here to derive the related stuff in a semi-formal way.
+See the discussion and code. `Konst` can be defined in terms of `Seq`, so if benchmarks prove this does not degrade performance, only `Seq` is going to stay. At some point I will try here to derive whatever needs deriving for `Seq` and the operation that uses it, in a semi-formal way. Ideas for a better operation than `Seq` are welcome. The context in which it's used in MNIST is performing many dot product operations on a lot of `Delta (Data.Vector.Storable.Vector r)` vectors, thus obtaining `Data.Vector.Vector (Delta r)` vector of their results and then applying `Seq` to be able to return from the scalar-delta level to the vector-delta level and continue the operations (basically, we hack around the lack of a particular matrix-delta operation returning a vector-delta).
 
 
 
@@ -184,3 +185,17 @@ These are quite likely wrong, because I didn't derive them in any principled way
 Now our functions take a pair --- an unboxed vector of scalar parameters and a normal vector of vector parameters. Similarly, the returned gradient is of this form. I haven't tested the code and I will probably need the matrix operation (and the engine extended to a third tuple component, a vector of matrices) to test it properly. Performance is down 10%, 5% of which may be recoverable (but I count on 30 times speedup once we are done extending `Delta`).
 
 **Mikolaj says**: Preliminary tests of the delta-vector functionality: I've introduced a single dot product to one of three layers of the MNIST neural network (the first and widest hidden level, so most of the parameters went from the scalar component to the vector component), keeping everything else the same (I can't introduce more without adding matrix deltas or a `Delta` operation that transforms a vector of deltas into a delta of vector) and it runs and a preliminary benchmark is 4 times faster.
+
+**Mikolaj says**: I've implemented one more vector operation needed for MNIST and to do that I needed one more `Delta` constructor called `Seq`, which I'm appending to the top of the document together with its signature, for future work. Here's the operation:
+
+```Haskell
+deltaSeq :: Numeric r
+         => Data.Vector.Vector (DualDelta r)
+         -> DualDelta (Data.Vector.Storable.Vector r)
+deltaSeq v = D (V.convert $ V.map (\(D u _) -> u) v)  -- I hope this fuses
+               (Seq $ V.map (\(D _ u') -> u') v)
+```
+
+I didn't derive it in any principled way, but I've rewritten with it the fully connected MNIST neural net avoiding even a single operation on scalars and it trains well, so I think it's correct. It also puts me at ease that the the premise that the user defines forward derivatives (and not gradients) in the second field of dual numbers is in fact correct. 
+
+Preliminary benchmarks of the fully vector-based MNIST neural network indicate it's 10 times faster than the same network operating exclusively on scalars (in fact, we can benchmark both, side-by-side, using the same engine and a common toolbox or even construct the sum of the scalar-based and vector-based networks and train the amalgam together). Once we introduce matrix operations to `Delta`, I think we will land somewhere between 20 times faster (backprop library result; we use the same hmatrix bindings to C libraries to make the comparison meaningful) and 30 times faster (completely handwritten gradient). At the same time, we maintain competitive performance for scalars (the degradation on worst examples (prod) yet to be measured and perhaps mitigated) and once we get to matrices and gradients, they should be close to zero-cost when not used (e.g., when only vectors are used).
