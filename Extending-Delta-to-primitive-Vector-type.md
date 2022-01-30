@@ -105,8 +105,8 @@ so that
 
 ```Haskell
 derivative ((m, dm) #> (v, dv))
-== Add (DotL (asRow v) u')
-       (DotL u (SeqL (V.replicate (rows u) v')))
+== Add (DotL (asRow v) dm)
+       (DotL m (SeqL (V.replicate (rows m) dv)))
 ```
 
 Here `asRow` turns vector `v` into a matrix with a single row, which is then auto-adapted (the row is copied as many times as needed) when multiplying, which lets as avoid replicating the vector in the forward pass, where the memory pressure is the highest. The `rows` function gives the number of rows of a matrix. We didn't avoid replicating the delta-expression of the vector, because out `SeqL` doesn't implement any auto-adaptation mechanism, but the delta-expression is tiny, because its size does not depend on the size of the vector which derivative it represents.
