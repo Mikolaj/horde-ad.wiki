@@ -263,3 +263,52 @@ deltaSeq v = D (V.convert $ V.map (\(D u _) -> u) v)  -- I hope this fuses
 I didn't derive it in any principled way, but I've rewritten with it the fully connected MNIST neural net avoiding even a single operation on scalars and it trains well, so I think it's correct. It also puts me at ease that the the premise that the user defines forward derivatives (and not gradients) in the second field of dual numbers is in fact correct. 
 
 Preliminary benchmarks of the fully vector-based MNIST neural network indicate it's 10 times faster than the same network operating exclusively on scalars (in fact, we can benchmark both, side-by-side, using the same engine and a common toolbox or even construct the sum of the scalar-based and vector-based networks and train the amalgam together). Once we introduce matrix operations to `Delta`, I think we will land somewhere between 20 times faster (backprop library result; we use the same hmatrix bindings to C libraries to make the comparison meaningful) and 30 times faster (completely handwritten gradient). At the same time, we maintain competitive performance for scalars (the degradation on worst examples (prod) yet to be measured and perhaps mitigated) and once we get to matrices and gradients, they should be close to zero-cost when not used (e.g., when only vectors are used).
+
+**Simon PJ**.  I'm very lost.   Your can write faster than I can read :-).
+
+Here is what I understand.
+
+* We already have an implementatation that works with vectors.  The purpose of this discussion is to make vectors more efficient.
+* Question: what changes would we make to the paper ([final POPL version here](https://www.conference-publishing.com/download.php?Event=POPL22MAIN&Paper=989f5e99e7d2c5fac7101d06755364&Version=final)), to account for more-efficient vectors?
+
+* Answer part 1.  Change the D[] translation on types, as shown in Section 8.3 of the paper, specifically
+    ```
+      D[Vector R] = Vector R * Vector Delta
+      D[Vector A] = Vector D[A]     if A /= R
+    ```
+   That does not, by itself, imply a change in `Delta`, does it?
+
+* Answer part 2.  For each operation on vectors we need to write their D versions.  E.g
+  ```
+  index_A = (Vector A * N) -> A
+  ```
+  (Remember we imagine having a type-indexed family of `index` operations, one for each type A.   So we have
+  ```
+  D[ index_R ] :: D[ (Vector R * N) -> R ]
+               :: ((Vector R * Vector Delta) * N) -> M (R * Delta)
+  ```
+  So I guess we can define `D[index_R]` thus:
+  ```
+  D[index_R] ((arr, darr), i) = return (index arr i, index darr i)
+  ```
+
+* Answer part 3.  Now we have to do `build`.  We have
+  ```
+  D[ build_R ] :: D[ (N * (N -> R)) -> Vector R ]
+               :: (N * (N -> M (R * Delta))) -> M (Vector R * Vector Delta)
+  ```
+  So I guess we define it like this
+  ```
+  D[ build_R ] (n, f)
+    = ... hmm...
+  ```
+  We want to build two vectors *at once*, and do so monadically.
+  Maybe we need a new primitive
+  ```
+  buildM2 :: (N * (N -> M (a,b))) -> M (Vector a, Vector b)
+  ```
+
+* Question: is that enough to improve efficiency?  I suspect not: we'll still generate a Delta
+  with element-wise operations.  Maybe we need to add new primitives for dot-product, vector addition, etc, and use them instead of `build`?  Is `build` inherently inimical to efficiency here?  (Sad if so; going from one primitive to dozens is unattractive.)
+
+Until these questions are settled, I cant' begin to understand the implementation details.
