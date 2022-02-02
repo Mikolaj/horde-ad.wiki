@@ -44,7 +44,7 @@ evalV :: Vector R -> Vector Delta -> ...
 I needed to add two more constructor to `Delta`:
 
 ```Haskell
-  Konst :: Delta r -> Int -> Delta (Data.Vector.Storable.Vector r)
+  Konst :: Delta r -> Delta (Data.Vector.Storable.Vector r)
   Seq :: Data.Vector.Vector (Delta r) -> Delta (Data.Vector.Storable.Vector r)
 ```
 
