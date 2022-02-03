@@ -1,4 +1,4 @@
-Let's edit this document here, but discuss at https://github.com/Mikolaj/horde-ad/issues/4. The branch with a corresponding code is https://github.com/Mikolaj/horde-ad/tree/delta-vector/src/HordeAd
+Let's edit this document here, but discuss at https://github.com/Mikolaj/horde-ad/issues/4.
 
 --
 
