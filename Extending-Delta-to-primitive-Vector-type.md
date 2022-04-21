@@ -1,3 +1,7 @@
+This is now grossly outdated.
+
+--
+
 Let's edit this document here, but discuss at https://github.com/Mikolaj/horde-ad/issues/4.
 
 --
